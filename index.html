@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>북촌 4.3 WebAR (동백꽃 즉시 표시) 최종 데모</title>
+    
+    <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.min.js"></script>
+    
+    <style>
+        body { margin: 0; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        /* 메시지 박스 스타일 */
+        #message-box {
+            position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+            background: rgba(0,0,0,0.7); color: white; padding: 8px 15px;
+            border-radius: 5px; font-size: 0.9em; z-index: 1000;
+        }
+    </style>
+</head>
+<body style='margin : 0px; overflow: hidden;'>
+
+    <div id="message-box">
+        카메라 준비 중... 권한 허용 후 잠시 기다려 주세요.
+    </div>
+
+    <a-scene
+        vr-mode-ui="enabled: false"
+        embedded
+        
+        /* AR.js 설정: 웹캠 사용, 디버그UI/GPS 제거 */
+        arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono; videoTexture: true; maxDetectionRate: 60; canvasWidth: 1280; canvasHeight: 720;"
+        
+        loading-screen="dotsColor: white; backgroundColor: black;" 
+    >
+        <a-assets>
+            <a-asset-item id="camellia-model" src="https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/Flower/glTF/Flower.gltf"></a-asset-item>
+        </a-assets>
+
+        <a-entity
+            id="camellia-ar"
+            gltf-model="#camellia-model"
+            scale="0.3 0.3 0.3" /* 크기 조절 */
+            position="0 0 -1" /* 카메라 1미터 앞에 고정 배치 */
+            rotation="0 0 0" 
+            visible="true" /* 항상 보이게 설정 */
+        ></a-entity>
+        
+        <a-text
+            value="[ 비극의 그림자 ]\n시연 성공!"
+            color="#FF6347"
+            align="center"
+            width="2" 
+            position="0 0.8 -1.2" 
+            rotation="0 0 0" 
+            visible="true" 
+        ></a-text>
+
+        <a-camera>
+            <a-entity camera></a-entity>
+        </a-camera>
+
+    </a-scene>
+
+    <script>
+        const messageBox = document.getElementById('message-box');
+
+        // A-Frame 씬이 완전히 로드되면 (카메라 화면이 뜨면) 실행
+        document.querySelector('a-scene').addEventListener('loaded', function () {
+            // A-Frame 로딩 화면이 사라지도록 강제 설정
+            const loadingScreen = document.querySelector('.a-loader-title');
+            if (loadingScreen) loadingScreen.style.display = 'none';
+
+            messageBox.textContent = "WebAR 동백꽃이 활성화되었습니다! 기술 실현 가능성 확인 완료.";
+            
+            // 폰 회전에 반응하도록 룩 컨트롤 컴포넌트 추가 (선택 사항)
+            document.querySelector('a-camera').setAttribute('look-controls', '');
+        });
+
+        // AR.js의 카메라 오류 처리 (권한 거부 등)
+        document.querySelector('a-scene').addEventListener('arjs-error', function (evt) {
+            messageBox.textContent = "치명적인 오류 발생! (카메라 권한, HTTPS, 캐시 삭제 후 재시도)";
+            console.error("AR.js Error:", evt.detail);
+        });
+    </script>
+</body>
+</html>
